@@ -1,0 +1,4 @@
+interface:
+  display_name: "方寸 · 科创答辩"
+  short_description: "从赛题、原型和实验记录设计科创答辩，绘制可编辑技术图并检查成稿"
+  default_prompt: "用 $fangcun-deck 按评分表规划一次科创答辩，先做一页可编辑的技术原理图，并标出还缺的实验证据。"
