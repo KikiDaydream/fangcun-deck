@@ -8,6 +8,10 @@
 
 将 [skills/fangcun-deck](skills/fangcun-deck) 整个目录放入支持 `SKILL.md` 的智能体的技能目录。在 Codex 中可使用 `$CODEX_HOME/skills/fangcun-deck`。所在环境需能读写演示文稿，生成能力取决于实际使用的工具。
 
+默认采用[高细节的科创竞赛展板风](skills/fangcun-deck/references/competition-style.md)。可直接指定“更华丽”“降低装饰密度”或“严格沿用赛事模板”。要调整每次调用时的默认行为，编辑 [SKILL.md 中的默认视觉指令](skills/fangcun-deck/SKILL.md#默认视觉指令)。[openai.yaml](skills/fangcun-deck/agents/openai.yaml) 提供界面里的起始提示。
+
+> 用 $fangcun-deck 做两页灵巧手竞赛样稿。第一页面向评委展示整机，第二页放大手指第一次接触物体之后的动作。两页轮廓明显不同，装饰和结构分组，能单独改指节、标注和轨迹。暂时没有实测数据。
+
 > 用 $fangcun-deck 帮我做 5 分钟机器人竞赛答辩。先按评分表指出我们缺什么材料，再做最关键的一页原理图。评委要能看清第一个指节接触后，第二个指节为何还能动作。原型用我给的照片，指节、转轴、箭头、名称都要能单独修改。没有传感器记录的地方只讲观察结果。最后给我一份可编辑对象检查报告。
 
 已有文稿也可以只做诊断。
