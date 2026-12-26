@@ -20,6 +20,8 @@
 
 ## 第一版包含什么
 
+- [计时分镜](skills/fangcun-deck/references/storyboard.md) 根据材料类型、演示预留和各页权重分配讲述时间，为每页提供两种构图，提醒哪些结论仍缺证据。
+
 - [核心流程](skills/fangcun-deck/SKILL.md) 从评委要判断的问题出发，关联主张、原理、证据、讲述时间和备查页。
 - [图解规则](skills/fangcun-deck/references/diagrams.md) 覆盖局部放大、机构运动、控制回路、算法对照、数据图和演示时间轴，说明每种图要保留哪些可编辑对象。
 - [五分钟灵巧手示例](skills/fangcun-deck/references/robot-hand.md) 展示怎样把视频能观察到的现象和需要数据才能验证的性能分开。
