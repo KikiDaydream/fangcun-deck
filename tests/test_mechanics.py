@@ -1,3 +1,4 @@
+from io import BytesIO
 import json
 from pathlib import Path
 import posixpath
@@ -11,7 +12,7 @@ from zipfile import ZipFile
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "fangcun-deck"
 sys.path.insert(0, str(SKILL / "scripts"))
 import audit_pptx
-from hand_demo import overview, contact
+from hand_demo import overview, contact, link
 from native_drawing import Canvas, save, emu
 
 
@@ -39,6 +40,39 @@ class MechanicsTest(unittest.TestCase):
         before = self.output.read_bytes()
         self.cli(code=2)
         self.assertEqual(before, self.output.read_bytes())
+
+    def test_save_requires_a_new_path_and_preserves_existing_data(self):
+        original = b"existing content"
+        self.output.write_bytes(original)
+        for path in (self.output, str(self.output)):
+            with self.assertRaises(FileExistsError):
+                save([Canvas()], path)
+        with self.output.open("r+b") as stream, self.subTest(kind="file"):
+            with self.assertRaises(TypeError):
+                save([Canvas()], stream)
+        with self.subTest(kind="closed file"):
+            self.assertEqual(self.output.read_bytes(), original)
+        buf = BytesIO(original)
+        with self.subTest(kind="memory"):
+            with self.assertRaises(TypeError):
+                save([Canvas()], buf)
+        self.assertEqual(buf.getvalue(), original)
+
+    def test_link_rejects_coincident_pivots(self):
+        c = Canvas()
+        with self.assertRaisesRegex(ValueError, "铰点"):
+            link(c, "重合", (10, 10), (10, 10), 5, "ABCDEF")
+        self.assertFalse(c.items)
+
+    def test_reusable_colors(self):
+        c = Canvas()
+        link(c, "传动", (200, 220), (600, 380), 64, "#85C8FF")
+        c.circle("支点", 200, 220, 8, ("#00FEDC", "FFAB01"))
+        colors = {n.get("val") for n in ET.fromstring(c.xml()).findall(".//{*}srgbClr")}
+        self.assertTrue({"85C8FF", "00FEDC", "FFAB01"} <= colors)
+        for invalid in ("#ABCDE", "12345Z", ("112233", "blue")):
+            with self.assertRaises(ValueError):
+                c.circle("错色", 200, 220, 8, invalid)
 
     def test_opc_links_and_unique_shape_ids(self):
         self.cli("--plain", "--accent", "#85C8FF", "--bend", "30")

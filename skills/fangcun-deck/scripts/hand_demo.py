@@ -3,7 +3,7 @@ import argparse
 import math
 from pathlib import Path
 
-from native_drawing import Canvas, save
+from native_drawing import Canvas, rgb, save
 
 WHITE = "F2FAFF"
 MUTED = "ABC7D9"
@@ -30,6 +30,8 @@ def point_map(start, end):
     x, y = start
     dx, dy = end[0] - x, end[1] - y
     length = math.hypot(dx, dy)
+    if length == 0:
+        raise ValueError("连杆的两个铰点不能重合")
 
     def point(u, v):
         return x + (dx*u - dy*v)/length, y + (dy*u + dx*v)/length
@@ -258,9 +260,10 @@ def main():
     args = parser.parse_args()
     if not 30 <= args.bend <= 82:
         parser.error("--bend 限 30 至 82 的整数")
-    color = args.accent.removeprefix("#")
-    if len(color) != 6 or not all(c in "0123456789abcdefABCDEF" for c in color):
-        parser.error("--accent 需为六位 RGB 十六进制")
+    try:
+        color = rgb(args.accent)
+    except ValueError as exc:
+        parser.error(f"--accent {exc}")
     if args.output.suffix.lower() != ".pptx":
         parser.error("输出文件名需以 .pptx 结尾")
     try:

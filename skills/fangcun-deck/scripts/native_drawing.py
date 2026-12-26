@@ -5,6 +5,8 @@ system as their children, so that PowerPoint can resize them without flattening.
 """
 from contextlib import contextmanager
 import math
+from pathlib import Path
+import re
 from xml.sax.saxutils import escape, quoteattr
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -19,13 +21,21 @@ def emu(value):
     return round(9525 * value)
 
 
+def rgb(color):
+    if not isinstance(color, str) or not re.fullmatch(r"#?[0-9A-Fa-f]{6}", color):
+        raise ValueError("需为六位 RGB 十六进制色值，可带前导 #")
+    return color.removeprefix("#").upper()
+
+
 def paint(color):
-    if not color:
+    if color is None:
         return "<a:noFill/>"
     if isinstance(color, str):
-        return f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+        return f'<a:solidFill><a:srgbClr val="{rgb(color)}"/></a:solidFill>'
+    if len(color) < 2:
+        raise ValueError("渐变需要至少两个色值")
     stops = "".join(f'<a:gs pos="{round(i*100000/(len(color)-1))}">'
-                    f'<a:srgbClr val="{c}"/></a:gs>' for i, c in enumerate(color))
+                    f'<a:srgbClr val="{rgb(c)}"/></a:gs>' for i, c in enumerate(color))
     return (f'<a:gradFill><a:gsLst>{stops}</a:gsLst>'
             '<a:lin ang="5400000" scaled="1"/></a:gradFill>')
 
@@ -141,7 +151,9 @@ def relationships(*entries):
 
 
 def save(slides, output):
-    """Emit a new standalone OOXML package. Never replace an existing file."""
+    """Create a new presentation at a path. Open streams are not supported."""
+    # ZipFile's exclusive mode does not guard data in a caller-provided stream.
+    output = Path(output)
     if not slides:
         raise ValueError("需要至少一页")
     ids = "".join(f'<p:sldId id="{255+i}" r:id="rId{i+1}"/>' for i in range(1, len(slides)+1))
