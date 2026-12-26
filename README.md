@@ -2,6 +2,21 @@
 
 把项目材料整理成评委看得懂、队友改得动的科创答辩 PPT。
 
+## 先试一份能修改的机构图
+
+两页原创灵巧手示意，分别展示整机走线和接触后的预期动作。文字、指节、引线、轨迹和外围装饰可以分开调整。下图是 PowerPoint 导出的预览，生成的 PPTX 保留原生对象。
+
+![掌侧整机与指节定位](docs/hand-overview.png)
+
+![接触后的转动方向和初始轮廓](docs/hand-contact.png)
+
+在仓库根目录运行以下命令，无需安装第三方包。可用 `--bend 30` 切换到较早的姿态，或用 `--plain` 关闭外围装饰。详见[部件复用示例](skills/fangcun-deck/references/parts.md)。
+
+```bash
+python -X utf8 skills/fangcun-deck/scripts/hand_demo.py hand.pptx
+python -X utf8 skills/fangcun-deck/scripts/audit_pptx.py hand.pptx --expect skills/fangcun-deck/examples/hand-objects.json
+```
+
 **第一次试用，先选一个最难解释的部件。** 给出样机照片或结构图、原来的方案、团队改动和一次测试记录。让智能体围绕同一张图，分别讲清原方案遇到了什么问题、改动在哪里、用什么现象或测量来验证。
 
 ## 可以这样用
@@ -46,7 +61,7 @@ python skills/fangcun-deck/scripts/audit_pptx.py "答辩.pptx" --expect "清单.
 
 挑一份有权公开的项目材料，把一张原理图做成可复用组件。录一段连续操作，展示改长部件名称、拖动节点后连接线跟随、修改源数据后图表刷新。用同一批材料比较原图和改稿，让没参与项目的同学在十秒内指出创新发生在哪里。
 
-仓库目前提供智能体制作流程、示例和检查工具。独立的一键排版引擎、经过 PowerPoint 与 WPS 双端试改的组件库仍待开发。
+当前组件支持按几何参数生成机构示意。跨软件试改和面向不同项目的自动排版仍需验证。
 
 ## 开发验证
 
