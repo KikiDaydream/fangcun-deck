@@ -1,0 +1,10 @@
+{
+  "seconds": 120,
+  "reserve": 15,
+  "detail": "强化",
+  "pages": [
+    {"task": "整机", "subject": "腱绳驱动的灵巧手", "question": "牵引力怎样从手腕传到指尖？", "evidence": "构想"},
+    {"task": "原理", "subject": "近端接触后的包覆动作", "question": "近端受限后，远端指节还能否转动？", "evidence": "构想", "weight": 2},
+    {"task": "验证", "subject": "同机位抓取对照", "question": "怎样区分单次包覆与稳定抓持？", "evidence": "构想"}
+  ]
+}

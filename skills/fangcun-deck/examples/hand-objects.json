@@ -1,0 +1,12 @@
+[
+  {"slide": 1, "name": "机构.掌板", "kind": "group"},
+  {"slide": 1, "name": "机构.拇指", "kind": "group"},
+  {"slide": 1, "name": "机构.食指", "kind": "group"},
+  {"slide": 1, "name": "标注.指节铰链", "kind": "text"},
+  {"slide": 2, "name": "机构.近端指节", "kind": "group"},
+  {"slide": 2, "name": "机构.远端指节", "kind": "group"},
+  {"slide": 2, "name": "标注.远端指节", "kind": "text"},
+  {"slide": 2, "name": "首次接触", "kind": "shape"},
+  {"slide": 2, "name": "轨迹.初始轮廓", "kind": "group"},
+  {"slide": 2, "name": "转动弧", "kind": "shape"}
+]

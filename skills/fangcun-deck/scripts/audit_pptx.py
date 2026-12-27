@@ -1,6 +1,7 @@
 """Inspect the native objects in an OOXML presentation without changing the file."""
 import argparse
 import json
+import math
 import posixpath
 import sys
 import zipfile
@@ -23,34 +24,80 @@ def local(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def objects(tree, nested=False):
+def objects(tree, parents=()):
     for item in tree:
         tag = local(item.tag)
         if tag in {"sp", "pic", "grpSp", "graphicFrame", "cxnSp"}:
-            yield item, nested
+            yield item, parents
             if tag == "grpSp":
-                yield from objects(item, True)
+                yield from objects(item, (item.find("{*}grpSpPr/{*}xfrm"),) + parents)
         elif tag == "AlternateContent":
             # The fallback often repeats the same artwork as a bitmap.
             choice = item.find("{*}Choice")
             if choice is None:
                 choice = item.find("{*}Fallback")
             if choice is not None:
-                yield from objects(choice, nested)
+                yield from objects(choice, parents)
 
 
-def picture_fraction(item, width, height):
-    xf = item.find("{*}spPr/{*}xfrm")
-    if xf is None or xf.get("rot", "0") != "0":
-        return 0
-    offset, size = xf.find("{*}off"), xf.find("{*}ext")
+def rectangle(xf, child=False):
+    if xf is None:
+        raise ValueError("缺少变换")
+    offset = xf.find("{*}chOff" if child else "{*}off")
+    size = xf.find("{*}chExt" if child else "{*}ext")
     if offset is None or size is None:
-        return 0
-    x, y = int(offset.get("x")), int(offset.get("y"))
+        raise ValueError("缺少偏移或尺寸")
     w, h = int(size.get("cx")), int(size.get("cy"))
-    dx = max(0, min(width, x+w) - max(0, x))
-    dy = max(0, min(height, y+h) - max(0, y))
-    return dx*dy/(width*height)
+    if min(w, h) <= 0:
+        raise ValueError("尺寸无效")
+    return int(offset.get("x")), int(offset.get("y")), w, h
+
+
+def transform(points, xf, box):
+    """Flip, then rotate clockwise in the slide's downward-positive y axis."""
+    x, y, w, h = box
+    cx, cy = x + w / 2, y + h / 2
+    angle = math.radians((int(xf.get("rot", "0")) % 21600000) / 60000)
+    c, s = math.cos(angle), math.sin(angle)
+    fx, fy = (-1 if xf.get(k) in {"true", "1"} else 1 for k in ("flipH", "flipV"))
+    result = []
+    for a, b in points:
+        u, v = fx * (a - cx), fy * (b - cy)
+        result.append((cx + u*c - v*s, cy + u*s + v*c))
+    return result
+
+
+def clip(points, axis, edge, direction):
+    """Clip against one half-plane, retaining intersections in polygon order."""
+    out = []
+    for a, b in zip(points[-1:] + points[:-1], points):
+        inside = (b[axis] - edge) * direction >= 0
+        if inside != ((a[axis] - edge) * direction >= 0):
+            t = (edge - a[axis]) / (b[axis] - a[axis])
+            out.append(tuple(x + (y - x) * t for x, y in zip(a, b)))
+        if inside:
+            out.append(b)
+    return out
+
+
+def picture_fraction(item, width, height, parents=()):
+    xf = item.find("{*}spPr/{*}xfrm")
+    try:
+        x, y, w, h = box = rectangle(xf)
+        pts = transform([(x, y), (x+w, y), (x+w, y+h), (x, y+h)], xf, box)
+        for group in parents:  # innermost first
+            a, b, cw, ch = rectangle(group, child=True)
+            x, y, w, h = box = rectangle(group)
+            pts = transform([(x + (u-a)*w/cw, y + (v-b)*h/ch) for u, v in pts], group, box)
+        if not all(math.isfinite(v) for pt in pts for v in pt):
+            return None
+        for axis, size in enumerate((width, height)):
+            pts = clip(clip(pts, axis, 0, 1), axis, size, -1)
+        twice_area = sum(x*v - y*u for (x, y), (u, v) in zip(pts, pts[1:] + pts[:1]))
+        ratio = abs(twice_area) / (2 * width * height)
+        return min(ratio, 1.0) if math.isfinite(ratio) else None
+    except (ValueError, TypeError, ArithmeticError):
+        return None
 
 
 def classify(item, ids):
@@ -91,22 +138,30 @@ def inspect_slide(slide, number, width, height):
     counts = Counter()
     names = defaultdict(list)
     max_area = 0
-    for item, nested, nv in items:
+    unmeasured = 0
+    for item, parents, nv in items:
         kinds = classify(item, ids)
         counts.update(kinds)
         if nv is not None and nv.get("name"):
             names[nv.get("name")].append(sorted(kinds))
-        if "picture" in kinds and not nested:
-            max_area = max(max_area, picture_fraction(item, width, height))
+        if "picture" in kinds:
+            area = picture_fraction(item, width, height, parents)
+            if area is None:
+                unmeasured += 1
+            else:
+                max_area = max(max_area, area)
     flags = []
-    if max_area >= .9:
+    if max_area >= .9 or math.isclose(max_area, .9, rel_tol=1e-12):
         flags.append("单图覆盖至少九成页面")
+    if unmeasured:
+        flags.append(f"{unmeasured} 张图片无法估算覆盖面积")
     if not counts["text"] and not counts["chart"] and not counts["table"]:
         flags.append("未发现原生文字、图表或表格")
     if counts["connector"] > counts["bound_connector"]:
         flags.append("存在未确认双端绑定的连接符")
     return {"slide": number, "counts": {k: counts[k] for k in KINDS},
             "largest_picture_fraction": round(max_area, 4),
+            "unmeasured_pictures": unmeasured,
             "flags": flags, "objects": dict(names)}
 
 
