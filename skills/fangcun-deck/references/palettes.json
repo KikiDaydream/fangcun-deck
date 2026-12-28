@@ -1,0 +1,50 @@
+{
+  "深蓝科技": {
+    "background": "#061B4A",
+    "text": "#F3F8FF",
+    "accent": "#00FFF6",
+    "secondary": "#8EC5FF"
+  },
+  "蓝白医疗": {
+    "background": "#F5F9FF",
+    "text": "#102B49",
+    "accent": "#0E419C",
+    "secondary": "#0E5DBF"
+  },
+  "冷青精密": {
+    "background": "#071628",
+    "text": "#F2FAFF",
+    "accent": "#47EBE3",
+    "secondary": "#9DCBFF"
+  },
+  "深绿工程": {
+    "background": "#165448",
+    "text": "#F3FFF9",
+    "accent": "#72FFE6",
+    "secondary": "#A4F3BB"
+  },
+  "浅绿田野": {
+    "background": "#F5F6E9",
+    "text": "#203B35",
+    "accent": "#245E48",
+    "secondary": "#39605F"
+  },
+  "党团红": {
+    "background": "#7A1E21",
+    "text": "#FFF9EE",
+    "accent": "#FFE9D7",
+    "secondary": "#FFD4C9"
+  },
+  "个人红金": {
+    "background": "#741B20",
+    "text": "#FFF9F0",
+    "accent": "#FAD77E",
+    "secondary": "#FFDCD6"
+  },
+  "山水蓝": {
+    "background": "#EFF5FC",
+    "text": "#183651",
+    "accent": "#1D5486",
+    "secondary": "#306191"
+  }
+}

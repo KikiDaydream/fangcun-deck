@@ -126,7 +126,7 @@ class Canvas:
 
 def theme():
     colors = dict(dk1="081525", lt1="FFFFFF", dk2="142C46", lt2="EDF5FF", accent1="36E5E9",
-                  accent2="FFBB50", accent3="587FA3", accent4="5B72B0", accent5="999999",
+                  accent2="FF879A", accent3="587FA3", accent4="5B72B0", accent5="999999",
                   accent6="6BAE98", hlink="1581CA", folHlink="7878CC")
     palette = "".join(f'<a:{k}><a:srgbClr val="{c}"/></a:{k}>' for k, c in colors.items())
     fonts = "".join(f'<a:{k}Font><a:latin typeface="Microsoft YaHei"/>'

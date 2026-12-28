@@ -1,5 +1,6 @@
 """Build a two-page, editable mechanism example with no external assets."""
 import argparse
+import colorsys
 import math
 from pathlib import Path
 
@@ -10,7 +11,7 @@ MUTED = "ABC7D9"
 EDGE = "477494"
 DIM = "1B405C"
 DARK = "071628"
-AMBER = "FFB54D"
+CONTACT_COLOR = "FF879A"
 PLATE = ("F4FBFF", "A5C3D7", "6B90AA")
 STEEL = ("506B83", "233D55", "122438")
 
@@ -235,15 +236,15 @@ def contact(accent, detail, bend=82):
     link(c, "机构.近端指节", (319, 305), pivot, 106, accent)
     link(c, "机构.远端指节", pivot, polar(*pivot, 273, bend), 92, accent, True)
     with c.group("约束.首次接触"):
-        c.path("接触区", arc(636, 515, 157, 252, 288), AMBER, 5)
-        c.circle("首次接触", 636, 358, 11, DARK, AMBER, 3)
-        c.circle("触点", 636, 358, 5, AMBER)
+        c.path("接触区", arc(636, 515, 157, 252, 288), CONTACT_COLOR, 5)
+        c.circle("首次接触", 636, 358, 11, DARK, CONTACT_COLOR, 3)
+        c.circle("触点", 636, 358, 5, CONTACT_COLOR)
     annotation(c, "近端指节", "接触物体后，转动受限", 179, 132, 304)
     leader(c, "近端", [(180, 174), (424, 174), (497, 253)], accent)
     annotation(c, "远端指节", "虚线表示初始位置", 940, 130, 275)
     leader(c, "初始", [(941, 172), (1155, 172), (1155, 236), (1101, 260)], accent)
-    c.label("标注.接触点", "首次接触点", 109, 432, 183, 19, AMBER, True)
-    c.path("引线.接触", [(110, 475), (342, 475), (440, 389), (584, 389), (626, 364)], AMBER, 1.7)
+    c.label("标注.接触点", "首次接触点", 109, 432, 183, 19, CONTACT_COLOR, True)
+    c.path("引线.接触", [(110, 475), (342, 475), (440, 389), (584, 389), (626, 364)], CONTACT_COLOR, 1.7)
     c.label("说明.观测", "固定机位，逐帧对比指尖位置。", 82, 575, 370, 16, WHITE)
     c.label("说明.边界", "抓持稳定性还需单独测试。", 82, 616, 350, 15, MUTED)
     c.label("标注.动作", "预期包覆方向", 1000, 612, 228, 18, accent, True)
@@ -256,7 +257,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--plain", action="store_true", help="省去外围刻线和定位框")
     parser.add_argument("--bend", type=int, default=82, help="远端示意角度，30 至 82 度")
-    parser.add_argument("--accent", default="47EBE3", help="主路径颜色，六位 RGB 十六进制")
+    parser.add_argument("--accent", default="47EBE3", help="科创主路径颜色，六位 RGB 十六进制，避开金色")
     args = parser.parse_args()
     if not 30 <= args.bend <= 82:
         parser.error("--bend 限 30 至 82 的整数")
@@ -264,6 +265,10 @@ def main():
         color = rgb(args.accent)
     except ValueError as exc:
         parser.error(f"--accent {exc}")
+    # This example is an engineering deck. Keep the general drawing utilities neutral.
+    h, s, v = colorsys.rgb_to_hsv(*(ch / 255 for ch in bytes.fromhex(color)))
+    if 31 <= h * 360 <= 53 and s >= 0.20 and v >= 0.45:
+        parser.error("科创示例不使用金色或近金色，建议使用冷青 47EBE3 或浅蓝 85C8FF")
     if args.output.suffix.lower() != ".pptx":
         parser.error("输出文件名需以 .pptx 结尾")
     try:
